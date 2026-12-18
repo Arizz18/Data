@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quicksort: the power of a good pivot</title>
+<meta name="claude:search" content="Interactive student presentation about the Quicksort algorithm. Click through twelve slides, step through partitioning, choose your own pivot, test worst-case comparisons and answer a quiz. Looks like an online algorithm course or a visual explainer with coloured bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Quick<b>sort</b></div>
+  <div class="who">Ariz Huseynov · Data Structures and Algorithms Research Project</div>
+</header>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<main id="main">
+
+<!-- ============ SLIDE 1 ============ -->
+<section class="slide active" id="s1" aria-label="Slide 1: Introduction">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Slide 1 · Introduction</div>
+      <h1>Quicksort: the power of a good pivot</h1>
+      <p class="sub">One small choice can make an algorithm fast or very slow.</p>
+      <ul>
+        <li>A divide-and-conquer sorting algorithm</li>
+        <li>Pivot selection and partitioning</li>
+        <li>Why the worst case is O(n²)</li>
+        <li>Randomised pivots</li>
+      </ul>
+    </div>
+    <div class="card"><div class="arr" id="hero-arr" aria-label="Seven coloured bars: values smaller than the pivot, the pivot, and larger values"></div>
+      <div class="legend"><span style="--c:var(--small)">≤ pivot</span><span style="--c:var(--pivot)">pivot</span><span style="--c:var(--large)">&gt; pivot</span></div>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Hello everyone. Today I will talk about Quicksort, one of the most important sorting algorithms in computer science.</p>
+    <p>My presentation shows how Quicksort works, why the pivot is so important, why the worst case is O(n²), and how randomised pivots help.</p>
+    <p>Let us see how one simple choice can make a big difference.</p></details>
+</section>
+
+<!-- ============ SLIDE 2 ============ -->
+<section class="slide" id="s2" aria-label="Slide 2: The problem">
+  <div class="eyebrow">Slide 2 · Part 1 · The problem</div>
+  <h2>Why do we need sorting?</h2>
+  <p class="lead">Sorting means putting data in order, usually from the smallest value to the largest.</p>
+  <div class="grid2">
+    <div class="card accent">
+      <h3>Everyday example: exam scores</h3>
+      <p>A teacher has five exam scores in the order the students handed in their papers.</p>
+      <div class="arr" id="p2-before" style="min-height:120px"></div>
+      <p style="text-align:center;margin:6px 0;color:var(--muted)">↓ sort ↓</p>
+      <div class="arr" id="p2-after" style="min-height:120px"></div>
+    </div>
+    <div class="card">
+      <h3>What gets easier after sorting?</h3>
+      <ul class="clean">
+        <li><b>Find</b> the highest and lowest score at once: they are at the two ends.</li>
+        <li><b>Compare</b> students: the middle value is the median.</li>
+        <li><b>Search</b> fast: a sorted list allows binary search.</li>
+        <li><b>Analyse</b> data: reports, rankings and prices are all sorted lists.</li>
+      </ul>
+      <p style="margin-top:14px">Many different algorithms can sort. Quicksort is famous because it is usually very fast and uses little extra memory.</p>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Imagine a teacher has a list of exam scores. The scores are in no particular order, so it is hard to find the highest or lowest score quickly.</p>
+    <p>After sorting, the values go from smallest to largest, and everything is easier to find, compare and analyse. Quicksort is one efficient way to do this.</p></details>
+</section>
+
+<!-- ============ SLIDE 3 ============ -->
+<section class="slide" id="s3" aria-label="Slide 3: How it works">
+  <div class="eyebrow">Slide 3 · Part 2 · How it works</div>
+  <h2>The big idea: divide and conquer</h2>
+  <div class="grid3">
+    <div class="card"><div class="step-num">1</div><h3>Choose a pivot</h3><p>Pick one value. It will split the array in two.</p><div class="arr" id="d1" style="min-height:90px"></div></div>
+    <div class="card"><div class="step-num">2</div><h3>Partition</h3><p>Move smaller values to the left and larger values to the right.</p><div class="arr" id="d2" style="min-height:90px"></div></div>
+    <div class="card"><div class="step-num">3</div><h3>Repeat on both sides</h3><p>Sort the left part and the right part in the same way (recursion).</p><div class="arr" id="d3" style="min-height:90px"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3>Important words</h3>
+      <dl class="term">
+        <dt>Pivot</dt><dd>A value chosen to divide the array.</dd>
+        <dt>Partition</dt><dd>Moving smaller values left and larger values right of the pivot.</dd>
+        <dt>Recursion</dt><dd>Solving smaller versions of the same problem.</dd>
+        <dt>Base case</dt><dd>A part with zero or one item. It is already sorted, so we stop.</dd>
+      </dl>
+    </div>
+    <div class="card warn">
+      <h3>The key fact</h3>
+      <p>After partitioning, the pivot is in its <b>final sorted position</b>. It never moves again.</p>
+      <p>Only the two sides still need work. So every partition finishes the job for at least one value.</p>
+      <p style="margin:0">The sizes of the two sides depend on the pivot. That is the whole story of this project.</p>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Quicksort uses an idea called divide and conquer. First it selects one value, the pivot. Then it divides the other values into two groups: smaller values go left, larger values go right.</p>
+    <p>After that, Quicksort repeats the same process for both groups. When a group has one value or none, there is nothing more to sort.</p></details>
+</section>
+
+<!-- ============ SLIDE 4 ============ -->
+<section class="slide" id="s4" aria-label="Slide 4: Partitioning">
+  <div class="eyebrow">Slide 4 · Part 2 · How it works</div>
+  <h2>How partitioning works: the Lomuto scheme</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="step-num">1</div> <b>Move the pivot to the end.</b>
+      <p style="margin-top:6px">Swap the chosen pivot with the last element.</p>
+      <div class="step-num">2</div> <b>Scan from left to right.</b>
+      <p style="margin-top:6px">Keep a marker <code>i</code> after the last small value. Marker <code>j</code> looks at the next value.</p>
+      <div class="step-num">3</div> <b>Collect small values.</b>
+      <p style="margin-top:6px">If <code>a[j] ≤ pivot</code>, move <code>i</code> one step right and swap <code>a[i]</code> with <code>a[j]</code>.</p>
+      <div class="step-num">4</div> <b>Place the pivot.</b>
+      <p style="margin:6px 0 0">Swap the pivot with <code>a[i+1]</code>. Now it sits between the two groups.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>What the array looks like while scanning</h3>
+        <div style="display:flex;height:64px;border-radius:10px;overflow:hidden;font-weight:700;color:#fff;text-align:center">
+          <div style="flex:3;background:var(--small);display:grid;place-items:center">≤ pivot</div>
+          <div style="flex:3;background:var(--large);color:#1b1b1b;display:grid;place-items:center">&gt; pivot</div>
+          <div style="flex:3;background:var(--line);color:var(--ink);display:grid;place-items:center">not seen yet</div>
+          <div style="flex:1;background:var(--pivot);display:grid;place-items:center">P</div>
+        </div>
+        <div style="display:flex;font:600 .85rem var(--mono);color:var(--muted);margin-top:4px">
+          <div style="flex:3;text-align:right;padding-right:6px">i ↑</div><div style="flex:3;text-align:right;padding-right:6px">j ↑</div><div style="flex:4"></div></div>
+        <p style="margin-top:12px">Rule: everything left of <code>i</code> (including <code>i</code>) is ≤ pivot. Everything between <code>i</code> and <code>j</code> is &gt; pivot.</p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Result of one partition</h3>
+        <div class="grid3" style="gap:8px;text-align:center">
+          <div style="background:var(--small);color:#fff;border-radius:8px;padding:10px"><b>LEFT</b><br>values ≤ pivot</div>
+          <div style="background:var(--pivot);color:#fff;border-radius:8px;padding:10px"><b>PIVOT</b><br>final position</div>
+          <div style="background:var(--large);color:#1b1b1b;border-radius:8px;padding:10px"><b>RIGHT</b><br>values &gt; pivot</div>
+        </div>
+        <p style="margin:12px 0 0">Both sides still need sorting.</p>
+      </div>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Partitioning is the most important part of Quicksort. We use the Lomuto scheme. We move the pivot to the end and scan the other values one by one. A value that is smaller than or equal to the pivot goes to the left side.</p>
+    <p>At the end we put the pivot in the right place. The pivot is now in its final sorted position, but the other values still need sorting.</p></details>
+</section>
+
+<!-- ============ SLIDE 5 ============ -->
+<section class="slide" id="s5" aria-label="Slide 5: Step-by-step example">
+  <div class="eyebrow">Slide 5 · Part 3 · Step-by-step example</div>
+  <h2>Let us partition seven numbers</h2>
+  <p>Array <code>[8, 3, 1, 7, 0, 10, 2]</code>, pivot = <b>2</b> (the last value). Press <b>Next</b> to see every step.</p>
+  <div class="card" id="stepper5">
+    <div class="legend"><span style="--c:var(--pivot)">pivot</span><span style="--c:var(--small)">≤ pivot (left group)</span><span style="--c:var(--large)">&gt; pivot (right group)</span><span style="--c:var(--line)">not seen yet</span></div>
+    <div class="arr"></div>
+    <div class="msg" aria-live="polite"></div>
+    <div class="controls">
+      <button class="btn" data-act="reset">⏮ Reset</button>
+      <button class="btn" data-act="prev">← Previous</button>
+      <button class="btn primary" data-act="next">Next →</button>
+      <button class="btn" data-act="play">▶ Play</button>
+      <span class="step-counter"></span>
+    </div>
+  </div>
+  <h3 style="margin-top:24px">The whole sort, partition by partition</h3>
+  <p>Quicksort calls partition again on each side. The last element is the pivot here.</p>
+  <div class="tablewrap"><table class="trace" id="trace5"><thead><tr><th>#</th><th>Part before</th><th>Pivot</th><th>After partition: left | pivot | right</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px">Parts with one value are base cases and need no work. Final result: <b>[0, 1, 2, 3, 7, 8, 10]</b>.</p>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Let us look at a real example. The array has seven numbers and the pivot is 2. We compare each number with the pivot. The numbers 1 and 0 are smaller, so they go to the left. The other numbers stay on the right. Finally we swap the pivot with 8.</p>
+    <p>Now 2 is in its correct position, and we only sort the two remaining parts. The final result is 0, 1, 2, 3, 7, 8 and 10.</p></details>
+</section>
+
+<!-- ============ SLIDE 6 ============ -->
+<section class="slide" id="s6" aria-label="Slide 6: Interactive pivot lab">
+  <div class="eyebrow">Slide 6 · Part 4 · Interactive element</div>
+  <h2>Pivot lab: you choose the pivot</h2>
+  <p>Type your own numbers, then pick the pivot with a method or by clicking a bar. Step through the partition and watch the two sides.</p>
+  <div class="card">
+    <div class="controls">
+      <label for="lab-input">Numbers (2 to 12, separated by commas)</label>
+      <input type="text" id="lab-input" value="8, 3, 1, 7, 0, 10, 2" inputmode="numeric" autocomplete="off">
+      <button class="btn" id="lab-apply">Use these numbers</button>
+      <button class="btn" id="lab-shuffle">Random array</button>
+      <button class="btn" id="lab-sorted">Sorted array</button>
+    </div>
+    <div class="fb" id="lab-error" style="color:var(--bad)"></div>
+    <div class="controls" id="lab-methods" role="group" aria-label="Pivot method">
+      <b>Pivot method:</b>
+      <button class="btn" data-m="first">First</button>
+      <button class="btn" data-m="middle">Middle</button>
+      <button class="btn on" data-m="last">Last</button>
+      <button class="btn" data-m="random">Random</button>
+      <button class="btn" data-m="median3">Median of three</button>
+    </div>
+    <p style="margin:6px 0 0;color:var(--muted);font-size:.95rem"><b>Or click any bar</b> below to make it the pivot.</p>
+    <div class="arr" id="lab-pick" role="group" aria-label="Initial array. Click a bar to choose the pivot."></div>
+  </div>
+  <div class="card" style="margin-top:16px" id="stepper6">
+    <div class="legend"><span style="--c:var(--pivot)">pivot</span><span style="--c:var(--small)">≤ pivot</span><span style="--c:var(--large)">&gt; pivot</span><span style="--c:var(--line)">not seen yet</span></div>
+    <div class="arr"></div>
+    <div class="msg" aria-live="polite"></div>
+    <div class="controls">
+      <button class="btn" data-act="reset">⏮ Reset</button>
+      <button class="btn" data-act="prev">← Previous</button>
+      <button class="btn primary" data-act="next">Next →</button>
+      <button class="btn" data-act="play">▶ Play</button>
+      <span class="step-counter"></span>
+    </div>
+    <h3 style="margin:14px 0 0">Result of this pivot</h3>
+    <div class="balance" aria-hidden="true"><i class="l" id="lab-l"></i><i style="width:3%;background:var(--pivot)"></i><i class="r" id="lab-r"></i></div>
+    <p id="lab-verdict" style="margin:4px 0 0"></p>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Now let us try something interesting. What happens if we choose a different pivot? The same array can give different partitions. A good pivot gives two groups of similar size. A poor pivot gives one very small group and one very large group.</p>
+    <p>In this lab you choose the pivot yourself and watch every comparison and swap. This shows why pivot choice is so important.</p></details>
+</section>
+
+<!-- ============ SLIDE 7 ============ -->
+<section class="slide" id="s7" aria-label="Slide 7: Why the worst case is O(n squared)">
+  <div class="eyebrow">Slide 7 · Part 6 · Complexity</div>
+  <h2>Why is the worst case O(n²)?</h2>
+  <div class="grid2">
+    <div class="card warn">
+      <h3>The problem of unbalanced partitions</h3>
+      <p>The worst case happens when the pivot is always the smallest or the largest value. One side is empty and the other side has all the rest.</p>
+      <p style="font-family:var(--mono);font-size:.95rem;margin:0">1st partition: 0 + (n − 1)<br>2nd partition: 0 + (n − 2)<br>3rd partition: 0 + (n − 3)<br>…<br>Each partition scans every value left.</p>
+      <p style="margin-top:12px"><b>Total comparisons</b><br>(n − 1) + (n − 2) + … + 2 + 1 = <b>n(n − 1) / 2 = Θ(n²)</b></p>
+      <p style="margin:0">Example: always taking the <b>last</b> element as pivot is a bad plan for an array that is already sorted.</p>
+    </div>
+    <div class="card">
+      <h3>Work per level, n = 15</h3>
+      <svg class="diagram" id="svg-levels" viewBox="0 0 440 330" role="img" aria-label="Two diagrams of comparisons per level. Worst case: bars shrink from 14 to 1 over 14 levels, total 105. Balanced: three levels with 14, 12 and 8, total 34."></svg>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Try it: count the comparisons</h3>
+    <div class="controls">
+      <label for="ex-type">Array type</label>
+      <select id="ex-type"><option value="sorted">Already sorted</option><option value="reverse">Reverse sorted</option><option value="shuffled">Shuffled (random order)</option><option value="equal">All values equal</option></select>
+      <label for="ex-n">Size n</label>
+      <select id="ex-n"><option>50</option><option>100</option><option selected>200</option><option>500</option><option>1000</option></select>
+      <button class="btn primary" id="ex-run">Run all five pivot methods</button>
+    </div>
+    <div class="tablewrap"><table id="ex-table"><thead><tr><th>Pivot method</th><th>Comparisons</th><th style="width:48%">Compared with n(n − 1)/2</th></tr></thead><tbody></tbody></table></div>
+    <p id="ex-note" style="margin:10px 0 0;color:var(--muted)"></p>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Why can Quicksort become slow? Imagine that we always choose the smallest or the largest value as the pivot. One side becomes empty and the other side holds almost everything. Each step removes only one value from the problem.</p>
+    <p>The algorithm must scan almost the whole remaining array again and again, so the total work grows like n squared. For example, choosing the last element is a bad strategy for a sorted array. You can see it in the experiment: for n = 200 the first and last methods make 19,900 comparisons.</p></details>
+</section>
+
+<!-- ============ SLIDE 8 ============ -->
+<section class="slide" id="s8" aria-label="Slide 8: Randomised pivots">
+  <div class="eyebrow">Slide 8 · Research focus</div>
+  <h2>Randomised pivots</h2>
+  <p class="lead">A smarter way to choose the pivot: take a random position in the current part.</p>
+  <div class="grid3">
+    <div class="card accent"><div class="big" style="color:var(--accent)">1</div><h3>Less dependence on input order</h3><p>No special array is always bad. A sorted array is as safe as a shuffled one.</p></div>
+    <div class="card accent"><div class="big" style="color:var(--accent)">2</div><h3>Extreme pivots are unlikely</h3><p>To be very slow, many random choices in a row must be extreme. That is very rare.</p></div>
+    <div class="card accent"><div class="big" style="color:var(--accent)">3</div><h3>Expected time Θ(n log n)</h3><p>On average about 1.39 · n · log₂ n comparisons for distinct values.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card warn">
+      <h3>Important limits</h3>
+      <ul class="clean">
+        <li>Randomisation does <b>not</b> remove the theoretical worst case. It makes repeated bad choices unlikely.</li>
+        <li>With many equal values, our Lomuto partition is still slow, even with a random pivot. Try “All values equal” on the previous slide. A three-way partition fixes this.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Another method: median of three</h3>
+      <p>Look at the first, the middle and the last value. Use the one that is in the middle of the three.</p>
+      <div class="arr" id="m3" style="min-height:110px"></div>
+      <p style="margin:6px 0 0">Here 8, 7 and 2 are the candidates (positions 0, 3 and 6). The median is <b>7</b>. This avoids the worst case for sorted and reverse-sorted arrays.</p>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>One way to improve Quicksort is to use randomised pivots. Instead of always taking the first or last value, we take a random element from the current part. This makes the algorithm less dependent on the original order of the data.</p>
+    <p>A very bad sequence of choices is still possible, but it is unlikely. The expected running time is n log n. Another useful method is median of three: take the median of the first, middle and last values.</p></details>
+</section>
+
+<!-- ============ SLIDE 9 ============ -->
+<section class="slide" id="s9" aria-label="Slide 9: Time and space complexity">
+  <div class="eyebrow">Slide 9 · Part 6 · Complexity</div>
+  <h2>Time and space complexity</h2>
+  <div class="grid2">
+    <div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Case</th><th>Time</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>Best</b></td><td class="num good">O(n log n)</td><td>Pivot splits the array in two equal halves. About log₂ n levels, n work per level.</td></tr>
+          <tr><td><b>Average</b></td><td class="num good">O(n log n)</td><td>Splits are not perfect but usually balanced enough.</td></tr>
+          <tr><td><b>Worst</b></td><td class="num bad">O(n²)</td><td>Every split is 0 and n − 1. About n levels, each level scans almost n values.</td></tr>
+        </tbody></table></div>
+      <h3 style="margin-top:18px">Auxiliary space</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Case</th><th>Space</th></tr></thead>
+        <tbody>
+          <tr><td>Best / Average</td><td class="num">O(log n)</td></tr>
+          <tr><td>Worst</td><td class="num">O(n)</td></tr>
+        </tbody></table></div>
+      <p style="margin-top:10px">The partition step itself uses O(1) extra memory. The extra memory is the recursion stack. Tip: if we always recurse into the smaller part first, the stack stays O(log n) even in the worst case.</p>
+    </div>
+    <div class="card">
+      <h3>How fast does the work grow?</h3>
+      <svg class="diagram" id="svg-growth" viewBox="0 0 440 320" role="img" aria-label="Line chart. The n squared curve rises steeply to 900 at n = 30. The n log n curve stays below 150."></svg>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Now complexity. In the best case every pivot splits the array into two equal parts, and the time is n log n. The average and expected time is also n log n. In the worst case the time is n squared.</p>
+    <p>Quicksort also uses memory for the recursion. Usually the stack needs log n space, but in the worst case it can need n space.</p></details>
+</section>
+
+<!-- ============ SLIDE 10 ============ -->
+<section class="slide" id="s10" aria-label="Slide 10: Comparison and real-world use">
+  <div class="eyebrow">Slide 10 · Part 7 · Comparison and real-world use</div>
+  <h2>Quicksort or Merge Sort?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Feature</th><th>Quicksort</th><th>Merge Sort</th></tr></thead>
+    <tbody>
+      <tr><td>Best time</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td></tr>
+      <tr><td>Average time</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td></tr>
+      <tr><td>Worst time</td><td class="num bad">O(n²)</td><td class="num good">O(n log n)</td></tr>
+      <tr><td>Extra array memory</td><td>Usually low (works in place)</td><td>Usually O(n)</td></tr>
+      <tr><td>Stability</td><td>Usually unstable</td><td>Stable in standard versions</td></tr>
+    </tbody></table></div>
+  <p style="margin-top:10px">Choose Merge Sort when you need a guaranteed time or stable order. Choose Quicksort when memory is limited and a good pivot rule is used.</p>
+  <h3 style="margin-top:20px">Where sorting is used</h3>
+  <div class="grid4">
+    <div class="card"><h3>Online shops</h3><p style="margin:0">Sort products by price or rating.</p></div>
+    <div class="card"><h3>Reports</h3><p style="margin:0">Arrange scores, results and rankings.</p></div>
+    <div class="card"><h3>Data processing</h3><p style="margin:0">Prepare data for search and analysis.</p></div>
+    <div class="card"><h3>Standard libraries</h3><p style="margin:0">Many use Quicksort ideas: C++ <code>std::sort</code> commonly uses Introsort, and Java sorts primitive arrays with dual-pivot Quicksort.</p></div>
+  </div>
+  <div class="card warn" style="margin-top:16px"><b>Fun fact:</b> Python's built-in <code>sorted()</code> and <code>list.sort()</code> use <b>Timsort</b>, not Quicksort. Timsort is stable and works well on data that is already partly ordered.</div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Let us compare Quicksort with Merge Sort. Both have n log n best and average time. The worst case is different: Quicksort can take n squared, while Merge Sort always takes n log n.</p>
+    <p>Quicksort usually needs less extra memory. Merge Sort needs more memory but it is stable. So the best choice depends on what the software needs. Sorting is used in online shops, reports and data processing.</p></details>
+</section>
+
+<!-- ============ SLIDE 11 ============ -->
+<section class="slide" id="s11" aria-label="Slide 11: Python implementation">
+  <div class="eyebrow">Slide 11 · Part 5 · Python code</div>
+  <h2>Python implementation</h2>
+  <p>Randomised Quicksort with Lomuto partitioning and a comparison counter. The same code is in the file <a href="quicksort.py"><code>quicksort.py</code></a>.</p>
+  <div class="controls"><button class="btn" id="copy-code">Copy code</button><span class="fb" id="copy-msg"></span></div>
+  <pre class="code" id="code" tabindex="0">&quot;&quot;&quot;
+Quicksort with a choice of pivot strategy.
+Student: Ariz Huseynov
+Project: Data Structures and Algorithms Research Project
+
+Features
+- Lomuto partition scheme (pivot is moved to the end first)
+- Pivot strategies: &quot;first&quot;, &quot;middle&quot;, &quot;last&quot;, &quot;random&quot;, &quot;median3&quot;
+- A comparison counter, so we can see why the worst case is O(n^2)
+
+NOTE (AI use): AI tools were used only to explain the idea and to help
+debug the comparison counter. The structure and logic were written and
+checked by the student.
+&quot;&quot;&quot;
+
+import random
+
+
+def choose_pivot_index(a, low, high, strategy):
+    &quot;&quot;&quot;Return the index of the pivot inside a[low..high].&quot;&quot;&quot;
+    if strategy == &quot;first&quot;:
+        return low
+    if strategy == &quot;last&quot;:
+        return high
+    if strategy == &quot;middle&quot;:
+        return (low + high) // 2
+    if strategy == &quot;random&quot;:
+        return random.randint(low, high)
+    if strategy == &quot;median3&quot;:
+        mid = (low + high) // 2
+        # Sort three candidates by value and take the middle one.
+        trio = sorted([(a[low], low), (a[mid], mid), (a[high], high)])
+        return trio[1][1]
+    raise ValueError(&quot;Unknown strategy: &quot; + strategy)
+
+
+def partition(a, low, high, strategy, stats):
+    &quot;&quot;&quot;Lomuto partition. Returns the final index of the pivot.&quot;&quot;&quot;
+    # 1. Pick a pivot and move it to the end of the current part.
+    p = choose_pivot_index(a, low, high, strategy)
+    a[p], a[high] = a[high], a[p]
+    pivot = a[high]
+
+    # i marks the last position of the &quot;&lt;= pivot&quot; group.
+    i = low - 1
+    for j in range(low, high):          # scan every other element
+        stats[&quot;comparisons&quot;] += 1
+        if a[j] &lt;= pivot:               # small value: move it to the left group
+            i += 1
+            a[i], a[j] = a[j], a[i]
+
+    # 2. Put the pivot between the two groups: its final position.
+    a[i + 1], a[high] = a[high], a[i + 1]
+    return i + 1
+
+
+def quicksort(a, low=0, high=None, strategy=&quot;random&quot;, stats=None):
+    &quot;&quot;&quot;Sort list a in place. Returns the stats dictionary.&quot;&quot;&quot;
+    if high is None:
+        high = len(a) - 1
+    if stats is None:
+        stats = {&quot;comparisons&quot;: 0}
+
+    # Base case: zero or one element is already sorted.
+    if low &lt; high:
+        pivot_pos = partition(a, low, high, strategy, stats)
+        quicksort(a, low, pivot_pos - 1, strategy, stats)   # left part
+        quicksort(a, pivot_pos + 1, high, strategy, stats)  # right part
+    return stats
+
+
+if __name__ == &quot;__main__&quot;:
+    # --- Sample input and output -------------------------------------
+    data = [8, 3, 1, 7, 0, 10, 2]
+    print(&quot;Input: &quot;, data)
+    result = data[:]
+    quicksort(result, strategy=&quot;random&quot;)
+    print(&quot;Output:&quot;, result)
+
+    # --- One partition step, as in the slides ------------------------
+    demo = [8, 3, 1, 7, 0, 10, 2]
+    pos = partition(demo, 0, len(demo) - 1, &quot;last&quot;, {&quot;comparisons&quot;: 0})
+    print(&quot;After one partition (pivot 2):&quot;, demo, &quot;pivot index =&quot;, pos)
+
+    # --- Worst case: sorted data, comparisons for each strategy ------
+    n = 500
+    sorted_data = list(range(n))
+    print(&quot;\nSorted array, n =&quot;, n, &quot;(n*(n-1)/2 =&quot;, n * (n - 1) // 2, &quot;)&quot;)
+    for s in [&quot;first&quot;, &quot;last&quot;, &quot;middle&quot;, &quot;median3&quot;, &quot;random&quot;]:
+        copy = sorted_data[:]
+        random.seed(1)
+        stats = quicksort(copy, strategy=s)
+        print(f&quot;  pivot = {s:8s} comparisons = {stats[&#x27;comparisons&#x27;]}&quot;)
+</pre>
+  <div class="grid2" style="margin-top:16px">
+    <div><h3>Sample input</h3><pre class="out">[8, 3, 1, 7, 0, 10, 2]</pre></div>
+    <div><h3>Sample output (run with <code>python quicksort.py</code>)</h3>
+<pre class="out">Input:  [8, 3, 1, 7, 0, 10, 2]
+Output: [0, 1, 2, 3, 7, 8, 10]
+After one partition (pivot 2): [1, 0, 2, 7, 3, 10, 8] pivot index = 2
+
+Sorted array, n = 500 (n*(n-1)/2 = 124750 )
+  pivot = first    comparisons = 124750
+  pivot = last     comparisons = 124750
+  pivot = middle   comparisons = 3498
+  pivot = median3  comparisons = 3498
+  pivot = random   comparisons = 4982</pre></div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>I wrote a Python implementation of Quicksort. It has a pivot function, a partition function and the recursive quicksort function. The input is an unsorted list and the output is the same list in ascending order.</p>
+    <p>The output at the bottom is the same experiment as on slide 7: for a sorted array of 500 values, the first and last pivots need 124,750 comparisons, but the random pivot needs only about 5,000. Remember: Python's own sort is Timsort. This code is for learning.</p></details>
+</section>
+
+<!-- ============ SLIDE 12 ============ -->
+<section class="slide" id="s12" aria-label="Slide 12: Quiz, conclusion and sources">
+  <div class="eyebrow">Slide 12 · Part 8 · Self-check quiz and sources</div>
+  <h2>Test your knowledge</h2>
+  <div class="grid2">
+    <div class="card" id="quiz"></div>
+    <div>
+      <div class="card accent">
+        <h3>Conclusion</h3>
+        <ul class="clean">
+          <li>Quicksort is a fast sorting algorithm based on divide and conquer.</li>
+          <li>Its speed depends strongly on the pivot.</li>
+          <li>A good pivot makes balanced partitions.</li>
+          <li>Random pivots make repeated bad partitions very unlikely.</li>
+        </ul>
+        <p style="margin:12px 0 0;font-family:var(--display);font-weight:700;font-size:1.15rem">A good pivot can make Quicksort fast. A poor pivot can change everything!</p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Sources</h3>
+        <ol class="sources" style="padding-left:1.2em;margin:0">
+          <li>Miller, B. and Ranum, D. <i>Problem Solving with Algorithms and Data Structures Using Python</i>, 3rd ed. Runestone Academy. Section “The Quicksort”. <a href="https://runestone.academy/ns/books/published/pythonds3/SortSearch/TheQuickSort.html">runestone.academy</a></li>
+          <li>Goodrich, M., Tamassia, R. and Goldwasser, M. <i>Data Structures and Algorithms in Python</i>. Wiley. Chapter on sorting and selection (Quick-Sort).</li>
+          <li>OpenDSA. “Quicksort”. Virginia Tech. <a href="https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/Quicksort.html">opendsa-server.cs.vt.edu</a></li>
+          <li>Stanford University, CS161. “Lecture Notes on QuickSort Analysis”. <a href="https://theory.stanford.edu/~tim/w11/l/qsort.pdf">theory.stanford.edu</a></li>
+          <li>Python Software Foundation. “Sorting Techniques”. Python Documentation. <a href="https://docs.python.org/3/howto/sorting.html">docs.python.org</a></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <details class="notes"><summary>Speaker notes</summary>
+    <p>Quicksort is a powerful algorithm based on divide and conquer. Its speed depends on the pivot. A good pivot gives balanced partitions, and randomised pivots make repeated bad partitions unlikely. Thank you for listening. Now I am happy to answer questions about my code and its complexity.</p></details>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Slide navigation">
+  <button class="btn" id="prev">← Previous</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn primary" id="next">Next →</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
